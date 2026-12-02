@@ -201,7 +201,8 @@ async function main() {
     await prisma.space.upsert({ where: { name: space.name }, update: { description: space.description, capacity: space.capacity, isActive: true }, create: space });
   }
   console.log("3 study spaces created or confirmed.");
-\n  const librarianEmail = process.env.LIBRARIAN_EMAIL?.trim().toLowerCase();
+
+  const librarianEmail = process.env.LIBRARIAN_EMAIL?.trim().toLowerCase();
   const librarianPassword = process.env.LIBRARIAN_PASSWORD;
   const librarianName = process.env.LIBRARIAN_NAME ?? "Library Librarian";
 
