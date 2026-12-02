@@ -12,7 +12,7 @@ export class BookingsService {
     const date = new Date(dto.date + 'T00:00:00.000Z');
     const startTime = new Date(dto.date + 'T' + dto.startTime + ':00.000Z');
     const endTime = new Date(dto.date + 'T' + dto.endTime + ':00.000Z');
-    if ([date, startTime, endTime].some(v => Number.isNaN(v.getTime()))) throw new BadRequestException('Invalid date or time');
+    if ([date, startTime, endTime].some(v => Number.isNaN(v.getTime())) || date.toISOString().slice(0, 10) !== dto.date) throw new BadRequestException('Invalid date or time');
     if (endTime <= startTime) throw new BadRequestException('End time must be later than start time');
     const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z');
     if (date < today) throw new BadRequestException('Booking date cannot be in the past');
