@@ -27,7 +27,7 @@ export class BorrowRequestsService {
     if ([BorrowStatus.APPROVED, BorrowStatus.BORROWED].includes(dto.status) && !(dto.dueDate || old.dueDate)) throw new BadRequestException('A dueDate is required to approve or borrow a book');
     if (dto.status === BorrowStatus.RETURNED) {
       const returnedAt = new Date();
-      const due = dto.dueDate ? new Date(dto.dueDate) : old.dueDate;
+      const due = old.dueDate; // Use the stored due date; never accept a client-supplied fine basis.
       if (!due) throw new BadRequestException('Set a due date before marking the book returned');
       data.dueDate = due; data.returnDate = returnedAt; data.fineAmount = calculateFine(due, returnedAt);
     }
