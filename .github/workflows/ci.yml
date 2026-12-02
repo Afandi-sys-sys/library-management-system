@@ -1,6 +1,7 @@
 name: API CI
 
 on:
+  workflow_dispatch:
   push:
     branches: ["**"]
     paths:
@@ -10,7 +11,6 @@ on:
     paths:
       - "api/**"
       - ".github/workflows/ci.yml"
-
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
