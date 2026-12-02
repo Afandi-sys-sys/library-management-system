@@ -192,7 +192,16 @@ async function main() {
     });
   }
 
-  const librarianEmail = process.env.LIBRARIAN_EMAIL?.trim().toLowerCase();
+  const spaces = [
+    { name: "Study Room A", description: "Quiet study room", capacity: 4 },
+    { name: "Study Room B", description: "Group study room", capacity: 6 },
+    { name: "Individual Desk 1", description: "Individual study desk", capacity: 1 },
+  ];
+  for (const space of spaces) {
+    await prisma.space.upsert({ where: { name: space.name }, update: { description: space.description, capacity: space.capacity, isActive: true }, create: space });
+  }
+  console.log("3 study spaces created or confirmed.");
+\n  const librarianEmail = process.env.LIBRARIAN_EMAIL?.trim().toLowerCase();
   const librarianPassword = process.env.LIBRARIAN_PASSWORD;
   const librarianName = process.env.LIBRARIAN_NAME ?? "Library Librarian";
 
