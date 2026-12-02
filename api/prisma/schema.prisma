@@ -2,62 +2,107 @@ generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
-
 datasource db {
   provider = "postgresql"
 }
-
 enum Role {
   PATRON
   LIBRARIAN
 }
-
-model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role     @default(PATRON)
-  createdAt    DateTime @default(now())
-
-  reviews      Review[]
+enum BorrowStatus {
+  REQUESTED
+  APPROVED
+  BORROWED
+  RETURNED
+  OVERDUE
+  CANCELLED
 }
-
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+model User {
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  passwordHash   String
+  role           Role            @default(PATRON)
+  createdAt      DateTime        @default(now())
+  reviews        Review[]
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
+}
 model Genre {
   id        String   @id @default(cuid())
   name      String   @unique
   books     Book[]
   createdAt DateTime @default(now())
 }
-
 model Book {
-  id            String   @id @default(cuid())
-  title         String
-  author        String
-  isbn          String   @unique
-  description   String?
-  publishedYear Int?
-  totalCopies   Int      @default(1)
-  genreId       String
-
-  genre         Genre    @relation(fields: [genreId], references: [id])
-  reviews       Review[]
-
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id             String          @id @default(cuid())
+  title          String
+  author         String
+  isbn           String          @unique
+  description    String?
+  publishedYear  Int?
+  totalCopies    Int             @default(1)
+  genreId        String
+  genre          Genre           @relation(fields: [genreId], references: [id])
+  reviews        Review[]
+  borrowRequests BorrowRequest[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 }
-
 model Review {
   id        String   @id @default(cuid())
   rating    Int
   comment   String?
   bookId    String
   userId    String
-
   book      Book     @relation(fields: [bookId], references: [id])
   user      User     @relation(fields: [userId], references: [id])
-
   createdAt DateTime @default(now())
-
   @@unique([bookId, userId])
+}
+model BorrowRequest {
+  id          String       @id @default(cuid())
+  userId      String
+  bookId      String
+  bookTitle   String
+  bookAuthor  String
+  status      BorrowStatus @default(REQUESTED)
+  requestDate DateTime     @default(now())
+  dueDate     DateTime?
+  returnDate  DateTime?
+  fineAmount  Float        @default(0)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  book        Book         @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@index([userId, status])
+  @@index([bookId, status])
+}
+model Space {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  capacity    Int       @default(1)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  bookings    Booking[]
+}
+model Booking {
+  id        String        @id @default(cuid())
+  userId    String
+  spaceId   String
+  date      DateTime      @db.Date
+  startTime DateTime      @db.Timestamp(3)
+  endTime   DateTime      @db.Timestamp(3)
+  status    BookingStatus @default(CONFIRMED)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  user      User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  @@index([spaceId, date, status])
+  @@index([userId, date])
 }

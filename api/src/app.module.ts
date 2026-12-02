@@ -7,23 +7,12 @@ import { BooksModule } from './books/books.module.js';
 import { GenresModule } from './genres/genres.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
-
+import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module.js';
+import { BookingsModule } from './bookings/bookings.module.js';
+import { SpacesModule } from './spaces/spaces.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
-
-@Module({
-  imports: [
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'api',
-    }),
-    PrismaModule,
-    AuthModule,
-    UsersModule,
-    BooksModule,
-    GenresModule,
-  ],
-  controllers: [AppController],
-  providers: [AppService],
-})
+@Module({ imports: [
+ ObserveModule.forRoot({ appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY', appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET', serviceId: 'api' }),
+ PrismaModule, AuthModule, UsersModule, BooksModule, GenresModule, BorrowRequestsModule, BookingsModule, SpacesModule,
+], controllers: [AppController], providers: [AppService] })
 export class AppModule {}
