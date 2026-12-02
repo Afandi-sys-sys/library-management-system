@@ -1,5 +1,9 @@
+
 import {
-  BadRequestException, ConflictException, Injectable, NotFoundException,
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -18,15 +22,27 @@ export class BooksService {
 
     const where: Prisma.BookWhereInput = {
       ...(query.genreId ? { genreId: query.genreId } : {}),
-      ...(search ? {
-        OR: [
-          { title: { contains: search, mode: 'insensitive' } },
-          { author: { contains: search, mode: 'insensitive' } },
-        ],
-      } : {}),
+      ...(search
+        ? {
+            OR: [
+              {
+                title: {
+                  contains: search,
+                  mode: 'insensitive',
+                },
+              },
+              {
+                author: {
+                  contains: search,
+                  mode: 'insensitive',
+                },
+              },
+            ],
+          }
+        : {}),
     };
 
-    const [data, total] = await this.prisma.$transaction([
+    const [data, total] = await Promise.all([
       this.prisma.book.findMany({
         where,
         include: { genre: true },
@@ -39,7 +55,12 @@ export class BooksService {
 
     return {
       data,
-      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
     };
   }
 
@@ -48,13 +69,20 @@ export class BooksService {
       where: { id },
       include: { genre: true },
     });
-    if (!book) throw new NotFoundException(`Book with ID ${id} not found`);
+
+    if (!book) {
+      throw new NotFoundException(`Book with ID ${id} not found`);
+    }
+
     return book;
   }
 
   async create(data: CreateBookDto) {
     try {
-      return await this.prisma.book.create({ data, include: { genre: true } });
+      return await this.prisma.book.create({
+        data,
+        include: { genre: true },
+      });
     } catch (error) {
       this.handlePrismaError(error);
     }
@@ -62,9 +90,12 @@ export class BooksService {
 
   async update(id: string, data: UpdateBookDto) {
     await this.findOne(id);
+
     try {
       return await this.prisma.book.update({
-        where: { id }, data, include: { genre: true },
+        where: { id },
+        data,
+        include: { genre: true },
       });
     } catch (error) {
       this.handlePrismaError(error);
@@ -73,8 +104,11 @@ export class BooksService {
 
   async remove(id: string) {
     await this.findOne(id);
+
     try {
-      return await this.prisma.book.delete({ where: { id } });
+      return await this.prisma.book.delete({
+        where: { id },
+      });
     } catch (error) {
       this.handlePrismaError(error);
     }
@@ -82,9 +116,19 @@ export class BooksService {
 
   private handlePrismaError(error: unknown): never {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === 'P2002') throw new ConflictException('A book with this ISBN already exists');
-      if (error.code === 'P2003') throw new BadRequestException('The supplied genreId is invalid or the book has related records');
+      if (error.code === 'P2002') {
+        throw new ConflictException(
+          'A book with this ISBN already exists',
+        );
+      }
+
+      if (error.code === 'P2003') {
+        throw new BadRequestException(
+          'The supplied genreId is invalid or the book has related records',
+        );
+      }
     }
+
     throw error;
   }
 }
