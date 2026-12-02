@@ -21,10 +21,10 @@ export class BorrowRequestsService {
   async updateStatus(id: string, dto: UpdateBorrowRequestDto) {
     const old = await this.prisma.borrowRequest.findUnique({ where: { id } });
     if (!old) throw new NotFoundException('Borrow request not found');
-    if ([BorrowStatus.RETURNED, BorrowStatus.CANCELLED].includes(old.status)) throw new BadRequestException('Returned or cancelled requests are final');
+    if (new Set<BorrowStatus>([BorrowStatus.RETURNED, BorrowStatus.CANCELLED]).has(old.status)) throw new BadRequestException('Returned or cancelled requests are final');
     const data: { status: BorrowStatus; dueDate?: Date; returnDate?: Date; fineAmount?: number } = { status: dto.status };
     if (dto.dueDate) data.dueDate = new Date(dto.dueDate);
-    if ([BorrowStatus.APPROVED, BorrowStatus.BORROWED].includes(dto.status) && !(dto.dueDate || old.dueDate)) throw new BadRequestException('A dueDate is required to approve or borrow a book');
+    if (new Set<BorrowStatus>([BorrowStatus.APPROVED, BorrowStatus.BORROWED]).has(dto.status) && !(dto.dueDate || old.dueDate)) throw new BadRequestException('A dueDate is required to approve or borrow a book');
     if (dto.status === BorrowStatus.RETURNED) {
       const returnedAt = new Date();
       const due = old.dueDate; // Use the stored due date; never accept a client-supplied fine basis.
