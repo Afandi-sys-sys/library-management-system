@@ -25,6 +25,7 @@ npm run start:prod
 Required environment:
 - `DATABASE_URL`: production PostgreSQL connection string.
 - `JWT_SECRET`: cryptographically random secret, never committed.
+- `CORS_ORIGIN`: exact deployed frontend origin.
 - `PORT`: supplied by the hosting platform when applicable.
 - `NODE_ENV=production`.
 
@@ -33,7 +34,7 @@ Optional observability credentials: `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET`. 
 ## Frontend
 Root directory: `client`.
 
-Build command: `npm ci && npm run build`.
+Build command: `npm install --no-audit --no-fund && npm run build`.
 Output directory: `dist`.
 Set `VITE_API_URL` to the deployed API origin (without a trailing slash).
 
@@ -41,7 +42,7 @@ Set `VITE_API_URL` to the deployed API origin (without a trailing slash).
 Configure the API to allow only the deployed frontend origin in production. Configure the static host to rewrite SPA routes to `index.html` so direct navigation to nested React routes works.
 
 ## Release verification
-1. Check the API health/root endpoint.
+1. Check the API root endpoint.
 2. Register and log in with a test patron.
 3. Browse and search the catalog.
 4. Add a book to the reading list.

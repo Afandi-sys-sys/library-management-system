@@ -1,11 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 
 describe('Library Management API (e2e)', () => {
   let app: INestApplication<App>;
+  let patronToken: string;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -14,6 +16,7 @@ describe('Library Management API (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
+    patronToken = app.get(JwtService).sign({ sub: 'e2e-patron', role: 'PATRON' });
   });
 
   it('serves the API root', () => {
@@ -44,6 +47,13 @@ describe('Library Management API (e2e)', () => {
     return request(app.getHttpServer())
       .get('/admin/borrow-requests')
       .expect(401);
+  });
+
+  it('forbids an authenticated patron from librarian-only routes', () => {
+    return request(app.getHttpServer())
+      .get('/admin/borrow-requests')
+      .set('Authorization', `Bearer ${patronToken}`)
+      .expect(403);
   });
 
   afterAll(async () => {

@@ -61,9 +61,9 @@ The API listens on `http://localhost:3000` by default.
 In a second terminal:
 ```bash
 cd client
-npm ci
+npm install
 npm run dev
-```
+``
 Open the local Vite URL printed in the terminal.
 
 ## Tests and builds
@@ -89,7 +89,7 @@ npm run build
 | GET / POST / PATCH / DELETE | `/genres` | Public read; librarian write |
 | POST | `/auth/register`, `/auth/login` | Public |
 | GET | `/users/profile` | Authenticated |
-| POST / GET | `/borrow-requests`, `/borrow-requests/mine` | Patron |
+| POST / GET | `/borrow-requests`, `/borrow-requests/mine` | Authenticated patron |
 | PATCH | `/borrow-requests/:id/cancel` | Owner |
 | GET / PATCH | `/admin/borrow-requests` | Librarian |
 | GET | `/spaces` | Public |
@@ -114,7 +114,7 @@ Deploy the API from `api/` with Prisma Client generation during build and `prism
 ## Security notes
 - Never commit real environment files or production credentials.
 - Use a strong unique JWT secret in production.
-- Restrict CORS to the deployed frontend origin.
+- Set `CORS_ORIGIN` to the exact deployed frontend origin.
 - Use a dedicated production database and apply committed migrations.
 - The reading list is browser-local; account synchronization is a future enhancement.
 
