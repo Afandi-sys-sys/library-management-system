@@ -18,7 +18,7 @@ export default function BorrowingPage() {
   useEffect(() => { loadRequests(); }, [loadRequests]);
   async function cancelRequest(id) {
     setError('');
-    try { await api.patch(`/borrow-requests/${id}`, { status: 'CANCELLED' }); await loadRequests(); }
+    try { await api.patch(`/borrow-requests/${id}/cancel`); await loadRequests(); }
     catch (err) { setError(getErrorMessage(err)); }
   }
   return <section className="catalog-section workflow-page">
