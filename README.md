@@ -104,6 +104,8 @@ Import `docs/postman_collection.json` into Postman for API exploration. Protecte
 ## Documentation
 - [Requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Entity relationship diagram](docs/ERD.md)
+- [OpenAPI specification](docs/openapi.yaml)
 - [Test plan](docs/TEST-PLAN.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Contribution workflow](docs/CONTRIBUTING.md)
