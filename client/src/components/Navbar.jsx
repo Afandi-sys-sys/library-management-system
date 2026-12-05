@@ -17,7 +17,9 @@ export default function Navbar() {
       <Link className="header-link" to="/">Explore books <span aria-hidden="true">↗</span></Link>
       <Link className="header-link" to="/reading-list">Reading list <span className="nav-count">{readingList.length}</span></Link>
       {isAuthenticated && <Link className="header-link" to="/borrow">My borrowing</Link>}
-      <Link className="header-link" to="/spaces/book">Book a space</Link>
+      {isAuthenticated && <Link className="header-link" to="/notifications">Notifications</Link>}
+      {isAuthenticated && <Link className="header-link" to="/spaces/book">Book a space</Link>}
+      {!isAuthenticated && <Link className="header-link" to="/spaces/book">Book a space</Link>}
       {isAuthenticated && user?.role === 'LIBRARIAN' && <Link className="header-link" to="/admin">Admin</Link>}
       {isAuthenticated ? <>
         <span className="nav-user">{user?.name || user?.email || 'Member'}</span>
