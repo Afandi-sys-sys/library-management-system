@@ -12,6 +12,7 @@ export class BorrowRequestsController {
   constructor(private readonly service: BorrowRequestsService) {}
   @Post() create(@Req() req: AuthRequest, @Body() dto: CreateBorrowRequestDto) { return this.service.create(req.user.sub, dto); }
   @Get('mine') mine(@Req() req: AuthRequest) { return this.service.findMine(req.user.sub); }
+  @Patch(':id/cancel') cancel(@Req() req: AuthRequest, @Param('id') id: string) { return this.service.cancelMine(req.user.sub, id); }
 }
 @Controller('admin/borrow-requests')
 @UseGuards(JwtAuthGuard, RolesGuard)
