@@ -15,7 +15,12 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  app.enableCors();
+
+  const allowedOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean);
+  app.enableCors({ origin: allowedOrigins, credentials: true });
 
   await app.listen(process.env.PORT ?? 3000);
 }
