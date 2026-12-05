@@ -6,11 +6,7 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const { readingList } = useReadingList();
   const navigate = useNavigate();
-
-  function handleLogout() {
-    logout();
-    navigate('/');
-  }
+  function handleLogout() { logout(); navigate('/'); }
 
   return <header className="site-header">
     <Link className="brand" to="/" aria-label="Open Shelf home">
@@ -20,7 +16,9 @@ export default function Navbar() {
     <nav className="header-nav" aria-label="Main navigation">
       <Link className="header-link" to="/">Explore books <span aria-hidden="true">↗</span></Link>
       <Link className="header-link" to="/reading-list">Reading list <span className="nav-count">{readingList.length}</span></Link>
+      {isAuthenticated && <Link className="header-link" to="/borrow">My borrowing</Link>}
       <Link className="header-link" to="/spaces/book">Book a space</Link>
+      {isAuthenticated && user?.role === 'LIBRARIAN' && <Link className="header-link" to="/admin">Admin</Link>}
       {isAuthenticated ? <>
         <span className="nav-user">{user?.name || user?.email || 'Member'}</span>
         <button className="nav-action" type="button" onClick={handleLogout}>Log out</button>
