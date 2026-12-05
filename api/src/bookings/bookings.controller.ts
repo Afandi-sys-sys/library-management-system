@@ -12,6 +12,7 @@ export class BookingsController {
   constructor(private readonly service: BookingsService) {}
   @Post() create(@Req() req: AuthRequest, @Body() dto: CreateBookingDto) { return this.service.create(req.user.sub, dto); }
   @Get('mine') mine(@Req() req: AuthRequest) { return this.service.mine(req.user.sub); }
+  @Patch(':id/cancel') cancel(@Req() req: AuthRequest, @Param('id') id: string) { return this.service.cancelMine(req.user.sub, id); }
 }
 @Controller('admin/bookings')
 @UseGuards(JwtAuthGuard, RolesGuard)
