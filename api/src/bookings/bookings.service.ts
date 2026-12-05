@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { BookingStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
@@ -18,10 +18,7 @@ export class BookingsService {
     if (date < today) throw new BadRequestException('Booking date cannot be in the past');
     try {
       return await this.prisma.$transaction(async tx => {
-        const conflict = await tx.booking.findFirst({ where: {
-          spaceId: dto.spaceId, date, status: BookingStatus.CONFIRMED,
-          startTime: { lt: endTime }, endTime: { gt: startTime },
-        } });
+        const conflict = await tx.booking.findFirst({ where: { spaceId: dto.spaceId, date, status: BookingStatus.CONFIRMED, startTime: { lt: endTime }, endTime: { gt: startTime } } });
         if (conflict) throw new ConflictException('This space is already booked for that time');
         return tx.booking.create({ data: { userId, spaceId: dto.spaceId, date, startTime, endTime, status: BookingStatus.CONFIRMED }, include: { space: true } });
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
@@ -30,11 +27,14 @@ export class BookingsService {
       throw error;
     }
   }
-  mine(userId: string) {
-    return this.prisma.booking.findMany({ where: { userId }, orderBy: [{ date: 'asc' }, { startTime: 'asc' }], include: { space: true } });
-  }
-  all() {
-    return this.prisma.booking.findMany({ orderBy: [{ date: 'asc' }, { startTime: 'asc' }], include: { space: true, user: { select: { id: true, name: true, email: true } } } });
+  mine(userId: string) { return this.prisma.booking.findMany({ where: { userId }, orderBy: [{ date: 'asc' }, { startTime: 'asc' }], include: { space: true } }); }
+  all() { return this.prisma.booking.findMany({ orderBy: [{ date: 'asc' }, { startTime: 'asc' }], include: { space: true, user: { select: { id: true, name: true, email: true } } } }); }
+  async cancelMine(userId: string, id: string) {
+    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    if (!booking) throw new NotFoundException('Booking not found');
+    if (booking.userId !== userId) throw new ForbiddenException('You can only cancel your own bookings');
+    if (booking.status !== BookingStatus.CONFIRMED) throw new BadRequestException('Only confirmed bookings can be cancelled');
+    return this.prisma.booking.update({ where: { id }, data: { status: BookingStatus.CANCELLED }, include: { space: true } });
   }
   async updateStatus(id: string, dto: UpdateBookingDto) {
     const old = await this.prisma.booking.findUnique({ where: { id } });
