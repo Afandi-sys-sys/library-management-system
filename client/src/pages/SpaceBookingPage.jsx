@@ -46,7 +46,7 @@ export default function SpaceBookingPage() {
 
   async function cancelBooking(id) {
     setError(''); setMessage('');
-    try { await api.patch(`/bookings/${id}`, { status: 'CANCELLED' }); setMessage('Booking cancelled.'); await loadData(); }
+    try { await api.patch(`/bookings/${id}/cancel`); setMessage('Booking cancelled.'); await loadData(); }
     catch (err) { setError(getErrorMessage(err)); }
   }
 
