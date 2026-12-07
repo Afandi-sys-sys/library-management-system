@@ -12,7 +12,7 @@ on:
       - ".github/workflows/client-ci.yml"
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,5 +26,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Run frontend unit tests
+        run: npm test
       - name: Build client
         run: npm run build

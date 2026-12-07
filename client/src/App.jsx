@@ -10,6 +10,7 @@ import ReadingListPage from './pages/ReadingListPage.jsx';
 import BorrowingPage from './pages/BorrowingPage.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
 import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
+import NotificationsPage from './pages/NotificationsPage.jsx';
 import { ReadingListProvider } from './context/ReadingListContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/borrow" element={<ProtectedRoute><BorrowingPage /></ProtectedRoute>} />
           <Route path="/spaces/book" element={<ProtectedRoute><SpaceBookingPage /></ProtectedRoute>} />
+          <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute role="LIBRARIAN"><AdminDashboard /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>

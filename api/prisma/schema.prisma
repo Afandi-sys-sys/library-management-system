@@ -2,13 +2,16 @@ generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
+
 datasource db {
   provider = "postgresql"
 }
+
 enum Role {
   PATRON
   LIBRARIAN
 }
+
 enum BorrowStatus {
   REQUESTED
   APPROVED
@@ -17,12 +20,14 @@ enum BorrowStatus {
   OVERDUE
   CANCELLED
 }
+
 enum BookingStatus {
   PENDING
   CONFIRMED
   CANCELLED
   COMPLETED
 }
+
 model User {
   id             String          @id @default(cuid())
   name           String
@@ -33,13 +38,16 @@ model User {
   reviews        Review[]
   borrowRequests BorrowRequest[]
   bookings       Booking[]
+  notifications  Notification[]
 }
+
 model Genre {
   id        String   @id @default(cuid())
   name      String   @unique
   books     Book[]
   createdAt DateTime @default(now())
 }
+
 model Book {
   id             String          @id @default(cuid())
   title          String
@@ -55,6 +63,7 @@ model Book {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 }
+
 model Review {
   id        String   @id @default(cuid())
   rating    Int
@@ -64,8 +73,10 @@ model Review {
   book      Book     @relation(fields: [bookId], references: [id])
   user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
+
   @@unique([bookId, userId])
 }
+
 model BorrowRequest {
   id          String       @id @default(cuid())
   userId      String
@@ -79,9 +90,11 @@ model BorrowRequest {
   fineAmount  Float        @default(0)
   user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
   book        Book         @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
   @@index([userId, status])
   @@index([bookId, status])
 }
+
 model Space {
   id          String    @id @default(cuid())
   name        String    @unique
@@ -91,6 +104,7 @@ model Space {
   createdAt   DateTime  @default(now())
   bookings    Booking[]
 }
+
 model Booking {
   id        String        @id @default(cuid())
   userId    String
@@ -103,6 +117,19 @@ model Booking {
   updatedAt DateTime      @updatedAt
   user      User          @relation(fields: [userId], references: [id], onDelete: Restrict)
   space     Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+
   @@index([spaceId, date, status])
   @@index([userId, date])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
 }

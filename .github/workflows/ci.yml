@@ -11,9 +11,24 @@ on:
     paths:
       - "api/**"
       - ".github/workflows/ci.yml"
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: library_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d library_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     defaults:
       run:
         working-directory: api
@@ -27,11 +42,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: api/package-lock.json
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Generate Prisma Client
         run: npx prisma generate
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
       - name: Build API
         run: npm run build
       - name: Run unit tests
         run: npm test
+      - name: Run end-to-end tests
+        run: npm run test:e2e
