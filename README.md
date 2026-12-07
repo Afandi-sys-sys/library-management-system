@@ -109,7 +109,7 @@ Import `docs/postman_collection.json` into Postman for API exploration. Protecte
 - [Test plan](docs/TEST-PLAN.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Contribution workflow](docs/CONTRIBUTING.md)
-
+<<<<<
 ## Production deployment
 Deploy the API from `api/` with Prisma Client generation during build and `prisma migrate deploy` before startup. Deploy the React app from `client/` with `VITE_API_URL` pointing to the deployed API. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). A live URL should only be added here after deployment and smoke testing.
 
